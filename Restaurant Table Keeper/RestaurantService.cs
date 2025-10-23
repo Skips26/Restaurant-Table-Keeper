@@ -80,7 +80,7 @@ namespace Restaurant_Table_Keeper.Services
         public bool OccupyTable(int tableNumber)
         {
             var table = GetTable(tableNumber);
-            if (table != null && table.Status == TableStatus.Available)
+            if (table != null && (table.Status == TableStatus.Available || table.Status == TableStatus.Reserved))
             {
                 table.Status = TableStatus.Occupied;
                 table.OccupiedSince = DateTime.Now;
