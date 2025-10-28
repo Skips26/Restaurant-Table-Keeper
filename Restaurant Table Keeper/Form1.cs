@@ -17,13 +17,17 @@ namespace Restaurant_Table_Keeper
     {
         private RestaurantService restaurantService;
         private System.Windows.Forms.Timer refreshTimer;
+        private System.Windows.Forms.Timer reservationCheckTimer;
+        private HashSet<int> notifiedReservations;
 
         public Form1()
         {
             InitializeComponent();
             restaurantService = new RestaurantService();
+            notifiedReservations = new HashSet<int>();
             InitializeUI();
             SetupTimer();
+            SetupReservationCheckTimer();
         }
 
         private void InitializeUI()
@@ -136,12 +140,12 @@ namespace Restaurant_Table_Keeper
             TableLayoutPanel layout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                RowCount = 6,
+                RowCount = 7,
                 ColumnCount = 1,
                 Padding = new Padding(5)
             };
 
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 7; i++)
             {
                 layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 60));
             }
@@ -163,6 +167,15 @@ namespace Restaurant_Table_Keeper
                 BackColor = Color.LightBlue
             };
             btnMenu.Click += BtnMenu_Click;
+
+            Button btnReloadMenu = new Button
+            {
+                Text = "Reload Menu File",
+                Dock = DockStyle.Fill,
+                Font = new Font("Arial", 10, FontStyle.Bold),
+                BackColor = Color.LightSalmon
+            };
+            btnReloadMenu.Click += BtnReloadMenu_Click;
 
             Button btnReports = new Button
             {
@@ -192,9 +205,10 @@ namespace Restaurant_Table_Keeper
 
             layout.Controls.Add(btnReservations, 0, 0);
             layout.Controls.Add(btnMenu, 0, 1);
-            layout.Controls.Add(btnReports, 0, 2);
-            layout.Controls.Add(btnRefresh, 0, 3);
-            layout.Controls.Add(infoLabel, 0, 4);
+            layout.Controls.Add(btnReloadMenu, 0, 2);
+            layout.Controls.Add(btnReports, 0, 3);
+            layout.Controls.Add(btnRefresh, 0, 4);
+            layout.Controls.Add(infoLabel, 0, 5);
 
             panel.Controls.Add(layout);
             return panel;
@@ -221,6 +235,21 @@ namespace Restaurant_Table_Keeper
         {
             MenuForm menuForm = new MenuForm(restaurantService);
             menuForm.ShowDialog();
+        }
+
+        private void BtnReloadMenu_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                restaurantService.ReloadMenu();
+                MessageBox.Show("Menu reloaded successfully from menu.txt!", "Success",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error reloading menu: {ex.Message}", "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void BtnReports_Click(object sender, EventArgs e)
@@ -266,10 +295,83 @@ namespace Restaurant_Table_Keeper
             refreshTimer.Start();
         }
 
+        private void SetupReservationCheckTimer()
+        {
+            reservationCheckTimer = new System.Windows.Forms.Timer();
+            reservationCheckTimer.Interval = 60000; // Check every minute
+            reservationCheckTimer.Tick += ReservationCheckTimer_Tick;
+            reservationCheckTimer.Start();
+        }
+
+        private void ReservationCheckTimer_Tick(object sender, EventArgs e)
+        {
+            CheckOverdueReservations();
+        }
+
+        private void CheckOverdueReservations()
+        {
+            var overdueReservations = restaurantService.GetOverdueReservations();
+
+            foreach (var reservation in overdueReservations)
+            {
+                // Only notify once per reservation
+                if (!notifiedReservations.Contains(reservation.ReservationId))
+                {
+                    notifiedReservations.Add(reservation.ReservationId);
+                    ShowReservationNotification(reservation);
+                }
+            }
+
+            // Clean up old notifications (reservations from over 30 minutes ago)
+            var oldReservationIds = notifiedReservations
+                .Where(id => !overdueReservations.Any(r => r.ReservationId == id))
+                .ToList();
+
+            foreach (var id in oldReservationIds)
+            {
+                notifiedReservations.Remove(id);
+            }
+        }
+
+        private void ShowReservationNotification(Reservation reservation)
+        {
+            string message = $"Reservation Alert!\n\n" +
+                           $"Customer: {reservation.CustomerName}\n" +
+                           $"Phone: {reservation.PhoneNumber}\n" +
+                           $"Table: {reservation.TableNumber}\n" +
+                           $"Party Size: {reservation.PartySize}\n" +
+                           $"Reserved Time: {reservation.ReservationTime:HH:mm}\n\n" +
+                           $"The reservation time has arrived but guests have not been seated.\n" +
+                           $"Would you like to mark as seated or no-show?";
+
+            DialogResult result = MessageBox.Show(message, "Reservation Alert",
+                MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning);
+
+            if (result == DialogResult.Yes)
+            {
+                // Mark as seated
+                restaurantService.SeatReservation(reservation.ReservationId);
+                RefreshTables();
+                MessageBox.Show("Reservation marked as seated.", "Success",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            else if (result == DialogResult.No)
+            {
+                // Mark as no-show
+                restaurantService.MarkReservationAsNoShow(reservation.ReservationId);
+                RefreshTables();
+                MessageBox.Show("Reservation marked as no-show.", "Success",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            // Cancel = do nothing, will check again later
+        }
+
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             refreshTimer?.Stop();
             refreshTimer?.Dispose();
+            reservationCheckTimer?.Stop();
+            reservationCheckTimer?.Dispose();
             base.OnFormClosing(e);
         }
     }

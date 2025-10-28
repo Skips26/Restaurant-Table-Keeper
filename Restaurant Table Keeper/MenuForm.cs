@@ -66,16 +66,36 @@ namespace Restaurant_Table_Keeper.Forms
             menuListView.Columns.Add("Available", 80);
             layout.Controls.Add(menuListView, 0, 1);
 
+            // Bottom button panel
+            FlowLayoutPanel buttonPanel = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                FlowDirection = FlowDirection.RightToLeft,
+                Padding = new Padding(0, 5, 0, 0)
+            };
+
             // Close button
             Button closeBtn = new Button
             {
                 Text = "Close",
-                Dock = DockStyle.Right,
                 Width = 100,
                 Height = 40
             };
             closeBtn.Click += (s, e) => this.Close();
-            layout.Controls.Add(closeBtn, 0, 2);
+            buttonPanel.Controls.Add(closeBtn);
+
+            // Reload menu button
+            Button reloadBtn = new Button
+            {
+                Text = "Reload Menu",
+                Width = 120,
+                Height = 40,
+                BackColor = Color.LightBlue
+            };
+            reloadBtn.Click += ReloadMenu_Click;
+            buttonPanel.Controls.Add(reloadBtn);
+
+            layout.Controls.Add(buttonPanel, 0, 2);
 
             this.Controls.Add(layout);
         }
@@ -93,6 +113,22 @@ namespace Restaurant_Table_Keeper.Forms
                 lvi.SubItems.Add(item.Category);
                 lvi.SubItems.Add(item.IsAvailable ? "Yes" : "No");
                 menuListView.Items.Add(lvi);
+            }
+        }
+
+        private void ReloadMenu_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                restaurantService.ReloadMenu();
+                LoadMenu();
+                MessageBox.Show("Menu reloaded successfully from menu.txt!", "Success",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error reloading menu: {ex.Message}", "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

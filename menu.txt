@@ -1,0 +1,32 @@
+# Restaurant Menu File
+# Format: Name|Price|Category|Description
+# Lines starting with # are comments
+
+# Appetizers
+Caesar Salad|8.99|Appetizers|Fresh romaine lettuce with Caesar dressing
+Garlic Bread|5.99|Appetizers|Toasted bread with garlic butter
+Chicken Wings|9.99|Appetizers|Spicy buffalo wings
+Mozzarella Sticks|7.99|Appetizers|Breaded mozzarella with marinara
+
+# Main Course
+Grilled Chicken|15.99|Main Course|Tender grilled chicken breast
+Beef Steak|24.99|Main Course|Premium cut ribeye steak
+Pasta Carbonara|13.99|Main Course|Creamy pasta with bacon
+Margherita Pizza|12.99|Main Course|Classic tomato and mozzarella
+Grilled Salmon|18.99|Main Course|Fresh Atlantic salmon
+Vegetable Stir Fry|11.99|Main Course|Mixed vegetables with rice
+Burger Fabi|14.99|Main Course|Gourmet beef burger with special sauce
+
+# Desserts
+Tiramisu|6.99|Desserts|Italian coffee-flavored dessert
+Chocolate Cake|7.99|Desserts|Rich chocolate layer cake
+Ice Cream|4.99|Desserts|Vanilla or chocolate
+Cheesecake|8.99|Desserts|New York style cheesecake
+
+# Beverages
+Soda|2.99|Beverages|Coca-Cola, Sprite, or Fanta
+Water|1.99|Beverages|Bottled water
+Wine Glass|8.99|Beverages|Red or white wine
+Coffee|3.99|Beverages|Freshly brewed coffee
+Fresh Juice|4.99|Beverages|Orange or apple juice
+Cola|2.99|Beverages|Classic cola drink
